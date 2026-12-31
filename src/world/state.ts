@@ -26,7 +26,9 @@ export const world = {
   drift: null as { x: number; y: number } | null,
   /** The landmarks need to be moved on the next frame */
   dirty: true,
-  /** Something covers the whole map, so the waves can rest */
+  /** The notebook is moving, so the map waits */
+  busy: false,
+  /** Someone is reading the notebook, so the waves can rest */
   covered: false,
   /** The province the person opened. Null while they explore freely. */
   activeProvince: null as ProvinceId | null,

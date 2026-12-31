@@ -47,15 +47,21 @@
     </div>
     <button class="caption" id="caption" type="button"></button>
     <section class="sheet" id="sheet" aria-label="Diary page" inert>
-      <div class="grip" id="grip">
-        <i></i
-        ><button class="btn" id="close" type="button" aria-label="Close page">
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M3 3l14 14M17 3L3 17" />
-          </svg>
-        </button>
+      <div class="book" id="book">
+        <div class="board" aria-hidden="true"></div>
+        <div class="edge side" aria-hidden="true"></div>
+        <div class="edge foot" aria-hidden="true"></div>
+        <div class="paper"><div class="page" id="page"></div></div>
+        <div class="cast" id="cast" aria-hidden="true"></div>
+        <div class="cover" id="cover" aria-hidden="true" hidden></div>
+        <div class="rings" aria-hidden="true"></div>
       </div>
-      <div class="page" id="page"></div>
+      <div class="grip" id="grip"></div>
+      <button class="btn" id="close" type="button" aria-label="Close page">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 3l14 14M17 3L3 17" />
+        </svg>
+      </button>
     </section>
     <nav class="tabs" aria-label="Main">
       <a href="#"

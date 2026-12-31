@@ -1,0 +1,299 @@
+/*
+ * The notebook: a hard back board, a block of paper, metal rings, and a cover that folds around.
+ * Phones hold it like a reporter's pad with the rings on top. Laptops get the rings on the left.
+ * Everything inside .book is placed in real 3D: z is the distance from the page toward the reader.
+ */
+.sheet {
+  --paper: #fbf4e1;
+  --leather: #6d3d40;
+  --depth: 18px;
+  /* the spine, where pages turn */
+  --hinge: 50% -5px;
+  --round: 6px 6px 18px 18px;
+  position: absolute;
+  z-index: 20;
+  left: 13px;
+  right: 13px;
+  bottom: -24px;
+  height: calc(60% + 24px);
+  perspective: 1900px;
+  perspective-origin: 50% 20%;
+  transform: translateY(112%);
+  visibility: hidden;
+  transition:
+    transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1),
+    visibility 0s 0.5s;
+}
+.sheet.open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.sheet.full {
+  height: calc(100% - 26px);
+}
+.book {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.sheet:not(.open) .book {
+  transform: rotateX(48deg);
+}
+
+/* the back board and the thickness of the paper */
+.board,
+.cover .face {
+  background:
+    repeating-linear-gradient(45deg, #ffffff0a 0 2px, #0000 2px 7px),
+    repeating-linear-gradient(-45deg, #0000001a 0 2px, #0000 2px 7px),
+    linear-gradient(135deg, #85504f, #57302f);
+  border: 3px solid var(--ink);
+}
+.board {
+  position: absolute;
+  inset: -9px -10px -10px;
+  border-radius: 14px 14px 24px 24px;
+  transform: translateZ(calc(var(--depth) * -1));
+  box-shadow: 0 6px 34px 8px #2d1a158c;
+}
+.edge {
+  position: absolute;
+  background: repeating-linear-gradient(90deg, #efe2c0 0 2px, #c8b384 2px 3px);
+}
+.edge.side {
+  top: 8px;
+  bottom: 14px;
+  right: 0;
+  width: var(--depth);
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+}
+.edge.foot {
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: var(--depth);
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background: repeating-linear-gradient(#efe2c0 0 2px, #c8b384 2px 3px);
+}
+
+/* one sheet of paper, with punched holes along the spine */
+.paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--round);
+  background:
+    radial-gradient(circle at 18px 15px, #4b2e2a 5px, #0000 5.6px) 0 0/36px 30px round no-repeat,
+    radial-gradient(#e6d8b2 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
+}
+.book > .paper {
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    2px 2px 0 1.5px #f1e6c8,
+    3px 3px 0 2px #b79f6c,
+    5px 5px 0 2px #f1e6c8,
+    6px 6px 0 2.5px #b79f6c;
+}
+.page {
+  position: absolute;
+  inset: 32px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 16px calc(126px + var(--safe));
+}
+
+/* metal rings, wrapped around the spine */
+.rings {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20px;
+  height: 42px;
+  pointer-events: none;
+  transform: translateZ(10px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 42'%3E%3Cdefs%3E%3ClinearGradient id='m'%3E%3Cstop stop-color='%23737c84'/%3E%3Cstop offset='.35' stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23c3cbd1'/%3E%3Cstop offset='1' stop-color='%23636b73'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23m)' stroke='%234b2e2a' stroke-width='1.6'%3E%3Cpath d='M10.500 36V11a4 4 0 0 1 6 0V36a3 3 0 0 1-6 0zM19.500 36V11a4 4 0 0 1 6 0V36a3 3 0 0 1-6 0z'/%3E%3C/g%3E%3C/svg%3E")
+    0 0/36px 42px round no-repeat;
+}
+
+/* pages and the cover turn all the way around the rings and end up behind the notebook */
+.leaf,
+.cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--hinge);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--round);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(1.5px);
+}
+.leaf .face {
+  overflow: hidden;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.leaf .face.back {
+  transform: translateZ(1px) rotateX(180deg);
+  background:
+    radial-gradient(circle at 18px 15px, #4b2e2a 5px, #0000 5.6px) 0 100%/36px 30px round no-repeat,
+    linear-gradient(#0000 30%, #4b2e2a40),
+    radial-gradient(#e6d8b2 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(#4b2e2a33, #4b2e2ab0);
+}
+/* the shadow a turning page throws on the one below */
+.cast {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--round);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateZ(0.5px);
+  background: linear-gradient(#2d1a1566, #2d1a15b3);
+}
+.cover .face {
+  inset: -9px -10px -10px;
+  border-radius: 14px 14px 24px 24px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  transform: translateZ(3px);
+}
+.cover .face.back {
+  transform: translateZ(2px) rotateX(180deg);
+  background: linear-gradient(135deg, #f3dcc9, #e0c0a8);
+}
+/* stitching */
+.cover .face.front::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 2.5px dashed #e7bfa4;
+  border-radius: 12px;
+}
+.cover .plate {
+  font-size: 30px;
+  padding: 18px 26px 13px;
+  text-align: center;
+  line-height: 1.05;
+}
+.cover img {
+  width: min(58%, 230px);
+}
+
+.grip {
+  position: absolute;
+  left: 0;
+  right: 60px;
+  top: -24px;
+  height: 56px;
+  touch-action: none;
+  cursor: grab;
+}
+#close {
+  position: absolute;
+  right: -3px;
+  top: -34px;
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+@media (min-width: 900px) {
+  .sheet,
+  .sheet.full {
+    --hinge: -6px 50%;
+    --round: 6px 18px 18px 6px;
+    --depth: 26px;
+    left: auto;
+    right: 40px;
+    top: 34px;
+    bottom: 38px;
+    height: auto;
+    width: calc(min(50%, 700px) - 20px);
+    perspective: 2200px;
+    perspective-origin: 30% 45%;
+    transform: translateX(calc(100% + 90px));
+  }
+  .sheet.open {
+    transform: none;
+  }
+  .sheet:not(.open) .book {
+    transform: rotateY(-50deg);
+  }
+  .board,
+  .cover .face {
+    inset: -11px -12px -12px -9px;
+    border-radius: 14px 24px 24px 14px;
+  }
+  .paper {
+    background:
+      radial-gradient(circle at 17px 20px, #4b2e2a 5.5px, #0000 6px) 0 0/36px 40px no-repeat round,
+      radial-gradient(#e6d8b2 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
+  }
+  .page {
+    inset: 0 0 0 36px;
+    padding: 34px 44px 50px 22px;
+  }
+  .rings {
+    left: -24px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 50px;
+    height: auto;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 40'%3E%3Cdefs%3E%3ClinearGradient id='m' x2='0' y2='1'%3E%3Cstop stop-color='%23737c84'/%3E%3Cstop offset='.35' stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23c3cbd1'/%3E%3Cstop offset='1' stop-color='%23636b73'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23m)' stroke='%234b2e2a' stroke-width='1.6'%3E%3Cpath d='M43 11.500H12a4 4 0 0 0 0 7H43a3.500 3.500 0 0 0 0-7zM43 21.500H12a4 4 0 0 0 0 7H43a3.500 3.500 0 0 0 0-7z'/%3E%3C/g%3E%3C/svg%3E")
+      0 0/50px 40px no-repeat round;
+  }
+  .leaf .face.back {
+    transform: translateZ(1px) rotateY(180deg);
+    background:
+      radial-gradient(circle at 19px 20px, #4b2e2a 5.5px, #0000 6px) 100% 0/36px 40px no-repeat
+        round,
+      linear-gradient(270deg, #0000 30%, #4b2e2a40),
+      radial-gradient(#e6d8b2 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
+  }
+  .shade {
+    background: linear-gradient(90deg, #4b2e2a33, #4b2e2ab0);
+  }
+  .cast {
+    background: linear-gradient(90deg, #2d1a1566, #2d1a15b3);
+  }
+  .cover .face.back {
+    transform: translateZ(2px) rotateY(180deg);
+  }
+  .cover .plate {
+    font-size: 46px;
+    padding: 26px 40px 19px;
+  }
+  .grip {
+    display: none;
+  }
+  #close {
+    right: -24px;
+    top: -24px;
+  }
+}
+
+/* a full-height notebook on a phone would half cover these; its own close button does the job */
+@media (max-width: 899px) {
+  body:has(.sheet.open.full) :is(.back, .zoom) {
+    visibility: hidden;
+  }
+}

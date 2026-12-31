@@ -19,6 +19,11 @@ let gliding = false;
 function frame(time: number): void {
   requestAnimationFrame(frame);
   if (document.hidden || !world.width) return;
+  if (world.busy) {
+    // A waiting flight starts once the notebook is still. Dragging the map works right away.
+    if (world.flight) world.flight.startedAt = time;
+    if (world.flight || !world.dirty) return;
+  }
   moveCamera(time);
 
   if (world.dirty) {

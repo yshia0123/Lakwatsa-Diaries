@@ -1,4 +1,5 @@
 import './style.css';
+import './notebook.css';
 import { fontsReady, hangFlowers, partFlowers, picturesReady } from './opening';
 import { goToAddress, startRouter } from './router';
 import { startDiary } from './store/diary';

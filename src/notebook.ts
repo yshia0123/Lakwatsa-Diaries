@@ -1,122 +1,221 @@
-import { get, isWide, nextPaint, settle } from './utils/dom';
+import { FLOWERS } from './art/flowers';
+import { get, isWide, nextPaint, prefersCalm, settle } from './utils/dom';
 import { world } from './world/state';
 
-/* The notebook that slides over the map, and the turning of its pages. */
+/*
+ * The 3D notebook that slides over the map. Its cover and pages turn all the way around the metal
+ * rings, like a real spiral notebook: up and over on a phone, to the left on a laptop.
+ */
 
 export type NotebookSize = 'half' | 'full';
 
 const sheet = get('sheet');
+const book = get('book');
 const page = get('page');
+const cover = get('cover');
+const cast = get('cast');
+
+/** Far enough around the rings to be hidden behind the back board */
+const BEHIND = 274;
+const COVER_MS = 900;
+const COVER_DELAY = 220;
+const PAGE_MS = 950;
+/** Matches the slide in notebook.css */
+const SLIDE_MS = 500;
+/** Gentle at both ends, and never fast enough to look like it skips */
+const TURN_EASING = 'cubic-bezier(.36,.08,.6,.94)';
+
+/** How far something has turned around the rings, in degrees */
+const turned = (degrees: number): string =>
+  isWide() ? `rotateY(${-degrees}deg)` : `rotateX(${degrees}deg)`;
+
+let restTimer = 0;
+
+/** Keeps the map still while the notebook moves, because redrawing it would make pages stutter */
+function holdMap(ms: number): void {
+  if (prefersCalm()) return;
+  clearTimeout(restTimer);
+  world.busy = true;
+  restTimer = window.setTimeout(() => (world.busy = false), ms);
+}
 
 export const isNotebookOpen = (): boolean => sheet.classList.contains('open');
 
+/* ---- opening and closing ---- */
+
+cover.innerHTML = `
+  <div class="face front">
+    <span class="plate">Lakwatsa<br>Diary</span>
+    <img src="${FLOWERS.white}" alt="">
+  </div>
+  <div class="face back"></div>`;
+
+function hideCover(): void {
+  cover.getAnimations().forEach((animation) => animation.cancel());
+  cover.hidden = true;
+}
+
+/** The notebook arrives closed, then its cover folds around to the back */
+function foldCover(): void {
+  hideCover();
+  if (prefersCalm()) return;
+  holdMap(COVER_DELAY + COVER_MS);
+  cover.hidden = false;
+  const fold = cover.animate([{ transform: turned(0) }, { transform: turned(BEHIND) }], {
+    duration: COVER_MS,
+    delay: COVER_DELAY,
+    fill: 'both',
+    easing: TURN_EASING,
+  });
+  fold.onfinish = hideCover;
+}
+
+/** Whether the notebook is, or is becoming, full height */
+let tall = false;
+let sizeSlide: Animation | null = null;
+
+/** Slides between half and full height on a phone, without laying the page out on every frame */
+function changeSize(size: NotebookSize): void {
+  const wasTall = tall;
+  tall = size === 'full';
+  if (wasTall === tall) return;
+  sizeSlide?.cancel();
+  sheet.classList.toggle('full', wasTall);
+  const before = sheet.offsetHeight;
+  sheet.classList.toggle('full', tall);
+  if (isWide() || prefersCalm()) return;
+
+  // The taller size is used during the slide, so the notebook never leaves a gap below it
+  const lower = `translateY(${Math.abs(sheet.offsetHeight - before)}px)`;
+  sheet.classList.add('full');
+  sizeSlide = sheet.animate([{ transform: lower }, { transform: 'none' }], {
+    duration: SLIDE_MS,
+    easing: 'ease-in-out',
+    direction: tall ? 'normal' : 'reverse',
+  });
+  sizeSlide.onfinish = () => sheet.classList.toggle('full', tall);
+}
+
 export function openNotebook(size: NotebookSize): void {
+  const wasOpen = isNotebookOpen();
+  if (wasOpen) changeSize(size);
+  else {
+    tall = size === 'full';
+    sheet.classList.toggle('full', tall);
+  }
   sheet.classList.add('open');
-  sheet.classList.toggle('full', size === 'full');
   sheet.inert = false;
   document.body.classList.add('reading');
-  world.covered = size === 'full' && !isWide();
+  world.covered = true;
+  if (!wasOpen) foldCover();
 }
 
 export function closeNotebook(): void {
-  sheet.classList.remove('open', 'full');
+  hideCover();
+  if (isNotebookOpen()) holdMap(SLIDE_MS);
+  sheet.classList.remove('open');
   sheet.inert = true;
   document.body.classList.remove('reading');
   world.covered = false;
 }
 
-const TURN: KeyframeAnimationOptions = { duration: 620, fill: 'both' };
-const turned = (degrees: number) => `perspective(2400px) rotateY(${degrees}deg)`;
+/* ---- turning pages ---- */
 
-/** Lifts what is on the page onto its own sheet of solid paper, so a new page can be written */
-export function liftPage(scrollTop: number): HTMLElement {
+/** A loose sheet of paper on top of the notebook, with writing on the front and a blank back */
+function createLeaf(content: Node[], scrollTop: number): HTMLElement {
   const leaf = document.createElement('div');
   leaf.className = 'leaf';
   leaf.inert = true;
   leaf.setAttribute('aria-hidden', 'true');
+  leaf.innerHTML = `
+    <div class="face paper"><div class="page"></div><div class="shade"></div></div>
+    <div class="face back"></div>`;
 
-  const old = document.createElement('div');
-  old.className = 'page';
-  old.append(...page.childNodes);
-  old.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
-
-  const shade = document.createElement('div');
-  shade.className = 'shade';
-  leaf.append(old, shade);
-  sheet.append(leaf);
-  old.scrollTop = scrollTop;
+  const writing = leaf.querySelector<HTMLElement>('.page');
+  writing?.append(...content);
+  leaf.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+  book.append(leaf);
+  if (writing) writing.scrollTop = scrollTop;
   return leaf;
 }
 
+/** Lifts what is on the page onto its own sheet, so a new page can be written below it */
+export const liftPage = (scrollTop: number): HTMLElement =>
+  createLeaf([...page.childNodes], scrollTop);
+
 /** Stops any page that is still turning */
 export function clearTurningPages(): void {
-  sheet.querySelectorAll('.leaf').forEach((leaf) => leaf.remove());
-  page.getAnimations().forEach((animation) => animation.cancel());
+  book.querySelectorAll('.leaf').forEach((leaf) => leaf.remove());
+  cast.getAnimations().forEach((animation) => animation.cancel());
 }
 
 /**
- * Turns the old page on its left edge until it is seen from the side. Going back swings the earlier
- * page in from the left instead.
+ * Turns the old page over the rings to show the new one. Going back brings the earlier page around
+ * from behind instead.
  */
-export async function turnPage(leaf: HTMLElement, backward: boolean): Promise<void> {
+export async function turnPage(oldPage: HTMLElement, backward: boolean): Promise<void> {
+  holdMap(PAGE_MS + 600);
+  let moving = oldPage;
   if (backward) {
-    // Almost edge-on rather than fully, so the browser has it painted before it swings in
-    leaf.classList.add('under');
-    page.style.zIndex = '2';
-    page.style.transform = turned(-86);
+    // The new page is already written underneath, so a copy of it does the turning
+    const copies = [...page.childNodes].map((node) => node.cloneNode(true));
+    moving = createLeaf(copies, page.scrollTop);
+    moving.style.transform = turned(BEHIND);
   }
-  const pictures = [...page.querySelectorAll('img')].slice(0, 6);
-  await settle(Promise.allSettled(pictures.map((image) => image.decode())), 150);
-  if (backward) await nextPaint();
+  const pictures = [...book.querySelectorAll<HTMLImageElement>('.page img')].slice(0, 14);
+  await settle(Promise.allSettled(pictures.map((image) => image.decode())), 180);
+  await nextPaint();
+  if (!oldPage.isConnected) return;
 
-  page.style.transform = '';
-  if (!leaf.isConnected) {
-    page.style.zIndex = '';
-    return;
-  }
-
-  const finish = () => {
-    leaf.remove();
-    page.style.zIndex = '';
+  const timing: KeyframeAnimationOptions = {
+    duration: PAGE_MS,
+    fill: 'both',
+    easing: TURN_EASING,
+    direction: backward ? 'reverse' : 'normal',
   };
-  const move = backward
-    ? page.animate([{ transform: turned(-86) }, { transform: turned(0) }], {
-        ...TURN,
-        fill: 'backwards',
-        easing: 'cubic-bezier(.42,.1,.4,1)',
-      })
-    : leaf.animate([{ transform: turned(0) }, { transform: turned(-90) }], {
-        ...TURN,
-        easing: 'cubic-bezier(.55,.02,.8,.55)',
-      });
-  leaf.querySelector('.shade')?.animate([{ opacity: 0 }, { opacity: backward ? 0.3 : 0.55 }], TURN);
-  move.onfinish = finish;
-  move.oncancel = finish;
+  const turn = moving.animate([{ transform: turned(0) }, { transform: turned(BEHIND) }], timing);
+  const darken = [{ opacity: 0 }, { opacity: 0.55, offset: 0.26 }, { opacity: 0.55 }];
+  moving.querySelector('.shade')?.animate(darken, timing);
+  cast.animate([{ opacity: 0.6 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], {
+    ...timing,
+    fill: 'none',
+  });
+  turn.onfinish = () => {
+    oldPage.remove();
+    moving.remove();
+    holdMap(0);
+  };
 }
 
-/** Lets people pull the notebook down to close it on a phone */
+/* ---- handling it ---- */
+
+/** Lets people pull the notebook down by its rings to close it on a phone */
 export function closeOnPull(close: () => void): void {
   const grip = get('grip');
   let startY: number | null = null;
   let pulled = 0;
 
   grip.addEventListener('pointerdown', (event) => {
-    if (isWide() || (event.target instanceof Element && event.target.closest('button'))) return;
+    if (isWide()) return;
     startY = event.clientY;
     pulled = 0;
     grip.setPointerCapture(event.pointerId);
     sheet.style.transition = 'none';
+    book.style.transition = 'none';
   });
   grip.addEventListener('pointermove', (event) => {
     if (startY === null) return;
     pulled = Math.max(0, event.clientY - startY);
     sheet.style.transform = `translateY(${pulled}px)`;
+    book.style.transform = `rotateX(${Math.min(48, pulled / 5)}deg)`;
   });
   const letGo = () => {
     if (startY === null) return;
     startY = null;
     sheet.style.transition = '';
     sheet.style.transform = '';
+    book.style.transition = '';
+    book.style.transform = '';
     if (pulled > 70) close();
   };
   grip.addEventListener('pointerup', letGo);

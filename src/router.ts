@@ -62,7 +62,7 @@ function visibleArea(): ScreenArea {
   const { width, height } = world;
   const open = isNotebookOpen();
   if (isWide()) {
-    const right = open ? width - Math.min(width * 0.52, 720) - 40 : width - 150;
+    const right = open ? width - Math.min(width * 0.5, 700) - 90 : width - 150;
     return { left: open ? 60 : 150, top: 110, right, bottom: height - 110 };
   }
   return { left: 8, top: 66, right: width - 8, bottom: open ? height * 0.4 : height - 146 };
