@@ -1,0 +1,21 @@
+{
+  "name": "lakwatsa-diary",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
