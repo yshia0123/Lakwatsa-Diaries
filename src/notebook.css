@@ -4,8 +4,13 @@
  * Everything inside .book is placed in real 3D: z is the distance from the page toward the reader.
  */
 .sheet {
-  --paper: #fbf4e1;
-  --leather: #6d3d40;
+  --paper: #f6fbf4;
+  --dots: #cfe3d2;
+  /* lettering on the pages is dark green instead of the map's brown */
+  --ink: #27514a;
+  --soft: #44665d;
+  --card: #ffffff;
+  color: var(--ink);
   --depth: 18px;
   /* the spine, where pages turn */
   --hinge: 50% -5px;
@@ -48,7 +53,7 @@
   background:
     repeating-linear-gradient(45deg, #ffffff0a 0 2px, #0000 2px 7px),
     repeating-linear-gradient(-45deg, #0000001a 0 2px, #0000 2px 7px),
-    linear-gradient(135deg, #85504f, #57302f);
+    linear-gradient(135deg, #4fa384, #246650);
   border: 3px solid var(--ink);
 }
 .board {
@@ -56,11 +61,11 @@
   inset: -9px -10px -10px;
   border-radius: 14px 14px 24px 24px;
   transform: translateZ(calc(var(--depth) * -1));
-  box-shadow: 0 6px 34px 8px #2d1a158c;
+  box-shadow: 0 6px 34px 8px #1c3a3080;
 }
 .edge {
   position: absolute;
-  background: repeating-linear-gradient(90deg, #efe2c0 0 2px, #c8b384 2px 3px);
+  background: repeating-linear-gradient(90deg, #eef6ec 0 2px, #a9c7b2 2px 3px);
 }
 .edge.side {
   top: 8px;
@@ -77,7 +82,7 @@
   height: var(--depth);
   transform-origin: 50% 100%;
   transform: rotateX(90deg);
-  background: repeating-linear-gradient(#efe2c0 0 2px, #c8b384 2px 3px);
+  background: repeating-linear-gradient(#eef6ec 0 2px, #a9c7b2 2px 3px);
 }
 
 /* one sheet of paper, with punched holes along the spine */
@@ -87,16 +92,16 @@
   overflow: hidden;
   border-radius: var(--round);
   background:
-    radial-gradient(circle at 18px 15px, #4b2e2a 5px, #0000 5.6px) 0 0/36px 30px round no-repeat,
-    radial-gradient(#e6d8b2 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
+    radial-gradient(circle at 18px 15px, #27514a 5px, #0000 5.6px) 0 0/36px 30px round no-repeat,
+    radial-gradient(var(--dots) 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
 }
 .book > .paper {
   box-shadow:
     0 0 0 1.5px var(--ink),
-    2px 2px 0 1.5px #f1e6c8,
-    3px 3px 0 2px #b79f6c,
-    5px 5px 0 2px #f1e6c8,
-    6px 6px 0 2.5px #b79f6c;
+    2px 2px 0 1.5px #f3faf1,
+    3px 3px 0 2px #9dbfa9,
+    5px 5px 0 2px #f3faf1,
+    6px 6px 0 2.5px #9dbfa9;
 }
 .page {
   position: absolute;
@@ -145,15 +150,15 @@
 .leaf .face.back {
   transform: translateZ(1px) rotateX(180deg);
   background:
-    radial-gradient(circle at 18px 15px, #4b2e2a 5px, #0000 5.6px) 0 100%/36px 30px round no-repeat,
-    linear-gradient(#0000 30%, #4b2e2a40),
-    radial-gradient(#e6d8b2 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
+    radial-gradient(circle at 18px 15px, #27514a 5px, #0000 5.6px) 0 100%/36px 30px round no-repeat,
+    linear-gradient(#0000 30%, #27514a40),
+    radial-gradient(var(--dots) 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
 }
 .shade {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: linear-gradient(#4b2e2a33, #4b2e2ab0);
+  background: linear-gradient(#27514a33, #27514ab0);
 }
 /* the shadow a turning page throws on the one below */
 .cast {
@@ -176,14 +181,14 @@
 }
 .cover .face.back {
   transform: translateZ(2px) rotateX(180deg);
-  background: linear-gradient(135deg, #f3dcc9, #e0c0a8);
+  background: linear-gradient(135deg, #e4f2e4, #bcdcc8);
 }
 /* stitching */
 .cover .face.front::before {
   content: '';
   position: absolute;
   inset: 12px;
-  border: 2.5px dashed #e7bfa4;
+  border: 2.5px dashed #f3c6a8;
   border-radius: 12px;
 }
 .cover .plate {
@@ -244,8 +249,8 @@
   }
   .paper {
     background:
-      radial-gradient(circle at 17px 20px, #4b2e2a 5.5px, #0000 6px) 0 0/36px 40px no-repeat round,
-      radial-gradient(#e6d8b2 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
+      radial-gradient(circle at 17px 20px, #27514a 5.5px, #0000 6px) 0 0/36px 40px no-repeat round,
+      radial-gradient(var(--dots) 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
   }
   .page {
     inset: 0 0 0 36px;
@@ -264,13 +269,13 @@
   .leaf .face.back {
     transform: translateZ(1px) rotateY(180deg);
     background:
-      radial-gradient(circle at 19px 20px, #4b2e2a 5.5px, #0000 6px) 100% 0/36px 40px no-repeat
+      radial-gradient(circle at 19px 20px, #27514a 5.5px, #0000 6px) 100% 0/36px 40px no-repeat
         round,
-      linear-gradient(270deg, #0000 30%, #4b2e2a40),
-      radial-gradient(#e6d8b2 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
+      linear-gradient(270deg, #0000 30%, #27514a40),
+      radial-gradient(var(--dots) 1.6px, #0000 2px) 0 0/22px 22px var(--paper);
   }
   .shade {
-    background: linear-gradient(90deg, #4b2e2a33, #4b2e2ab0);
+    background: linear-gradient(90deg, #27514a33, #27514ab0);
   }
   .cast {
     background: linear-gradient(90deg, #2d1a1566, #2d1a15b3);
@@ -295,5 +300,44 @@
 @media (max-width: 899px) {
   body:has(.sheet.open.full) :is(.back, .zoom) {
     visibility: hidden;
+  }
+}
+
+/* flowers growing over the corners of the cover */
+.corners {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+/* each flower has its own depth: as one flat layer, Chrome sometimes leaves them out */
+.corners img {
+  position: absolute;
+  transform: translateZ(12px);
+  width: 112px;
+}
+.corners .white {
+  left: -24px;
+  top: -64px;
+  rotate: 74deg;
+}
+.corners .orange {
+  display: none;
+}
+@media (min-width: 900px) {
+  .corners img {
+    width: 124px;
+  }
+  .corners .white {
+    left: auto;
+    right: -46px;
+    top: 52px;
+    width: 120px;
+    rotate: -62deg;
+  }
+  .corners .orange {
+    display: block;
+    right: -56px;
+    bottom: -46px;
   }
 }

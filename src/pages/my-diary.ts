@@ -1,4 +1,5 @@
 import { stickerHtml } from '../art/paint';
+import { ICONS } from '../art/stationery';
 import { TOWNS } from '../data/places';
 import { diary, getEntry, isInDiary, photosOf, reloadDiary } from '../store/diary';
 import type { Town } from '../types';
@@ -6,18 +7,22 @@ import { escapeHtml, find, formatDate } from '../utils/dom';
 import { countHtml, writePage } from './parts';
 
 function memoHtml(town: Town): string {
-  const { been, date, note } = getEntry(town.id);
+  const { been, date, note, weather, temperature, mood } = getEntry(town.id);
   const photos = photosOf(town.id).filter((photo) => photo.url);
   const pictures = photos.length
     ? photos.slice(0, 3).map((photo) => `<img src="${escapeHtml(photo.url)}" alt="">`)
     : [stickerHtml(town.art)];
   const details = [town.name, formatDate(date), been && 'been here'].filter(Boolean).join(', ');
+  const feeling = [weather, temperature, mood].filter(Boolean).join(', ');
   return `
     <a class="memo" href="#${town.id}">
-      <span class="pics">${pictures.join('')}</span>
-      <b>${town.landmark}</b>
-      <span class="when">${details}</span>
+      <b class="sign">${ICONS.clipboard} ${town.landmark}</b>
+      <span class="card">
+        <span class="pics${photos.length ? ' roll' : ''}">${pictures.join('')}</span>
+        <span class="when">${details}</span>
+        ${feeling ? `<span class="when">${feeling}</span>` : ''}
       ${note ? `<span class="txt">${escapeHtml(note)}</span>` : ''}
+      </span>
     </a>`;
 }
 

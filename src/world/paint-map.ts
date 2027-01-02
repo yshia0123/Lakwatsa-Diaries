@@ -81,6 +81,55 @@ export function paintMap(time: number): void {
   glide();
 }
 
+/** Copies a part of the visible map, in screen pixels, onto another canvas */
+export function drawView(
+  target: HTMLCanvasElement,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
+  const [w, h] = [width * pixelRatio, height * pixelRatio];
+  const left = (x + (canvasWidth - world.width) / 2) * pixelRatio;
+  const top = (y + (canvasHeight - world.height) / 2) * pixelRatio;
+  target.width = Math.round(w);
+  target.height = Math.round(h);
+  const c = context(target);
+  for (const canvas of [seaCanvas, landCanvas]) {
+    c.drawImage(canvas, left, top, w, h, 0, 0, target.width, target.height);
+  }
+}
+
+/** Draws the desk as it looks with the map taken off it */
+export function drawDesk(target: HTMLCanvasElement): void {
+  const { width, height } = world;
+  paintSea(0, false);
+  target.width = Math.round(width * pixelRatio);
+  target.height = Math.round(height * pixelRatio);
+  context(target).drawImage(
+    seaCanvas,
+    ((canvasWidth - width) / 2) * pixelRatio,
+    ((canvasHeight - height) / 2) * pixelRatio,
+    target.width,
+    target.height,
+    0,
+    0,
+    target.width,
+    target.height,
+  );
+  paintSea(0);
+}
+
+/** The part of the screen the map's sheet of paper takes: left, top, width, height */
+export function paperOnScreen(): [number, number, number, number] {
+  const { x, y, zoom } = world.camera;
+  const [paperX, paperY, paperWidth, paperHeight] = PAPER;
+  const toScreenX = (mapX: number) => clamp((mapX - x) * zoom + world.width / 2, 0, world.width);
+  const toScreenY = (mapY: number) => clamp((mapY - y) * zoom + world.height / 2, 0, world.height);
+  const [left, top] = [toScreenX(paperX), toScreenY(paperY)];
+  return [left, top, toScreenX(paperX + paperWidth) - left, toScreenY(paperY + paperHeight) - top];
+}
+
 /** Clears the canvas and lets everything after this be drawn in map units */
 function useMapUnits(c: CanvasRenderingContext2D): void {
   const { x, y, zoom } = world.camera;
@@ -212,7 +261,7 @@ function paintWaves(time: number, [left, top, right, bottom]: Bounds): void {
   c.globalAlpha = 1;
 }
 
-export function paintSea(time: number): void {
+export function paintSea(time: number, withPaper = true): void {
   const c = seaContext;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.fillStyle = SEA;
@@ -229,6 +278,7 @@ export function paintSea(time: number): void {
     paintPaper(820, 120, 860, 1180, 0.12, '#a9dbd8');
     paintPaper(640, 1180, 900, 900, -0.09, '#bfe4dc');
     paintPaper(-420, 1350, 820, 800, 0.1, '#bfe4dc');
+    if (!withPaper) return;
     paintPaper(...PAPER, 0, SEA, false);
   }
 

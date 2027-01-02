@@ -1,7 +1,7 @@
 import { INK } from './shapes';
 import { paint, toImage } from './paint';
 
-/* The flowers on the edges of the screen and in the opening. */
+/* The flowers on the covers and the corners of the notebook. */
 
 const kalachuchi = (x: number, y: number, s: number, r: number) =>
   `<g transform="translate(${x} ${y})rotate(${r})scale(${s})">${[0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a})" d="M0 0C-17-10-17-36 3-40C19-34 15-12 0 0Z" fill="#fffaf0"/><path transform="rotate(${a})" d="M0 0C-7-8-7-20 1-23C8-18 6-8 0 0Z" fill="#f6b73c" stroke="none"/>`).join('')}</g>`;

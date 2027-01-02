@@ -47,8 +47,13 @@ cover.innerHTML = `
   <div class="face front">
     <span class="plate">Lakwatsa<br>Diary</span>
     <img src="${FLOWERS.white}" alt="">
+    <span class="script">My trips, my stories</span>
   </div>
   <div class="face back"></div>`;
+
+for (const [name, src] of Object.entries(FLOWERS)) {
+  get('corners').insertAdjacentHTML('beforeend', `<img class="${name}" src="${src}" alt="">`);
+}
 
 function hideCover(): void {
   cover.getAnimations().forEach((animation) => animation.cancel());
@@ -58,7 +63,8 @@ function hideCover(): void {
 /** The notebook arrives closed, then its cover folds around to the back */
 function foldCover(): void {
   hideCover();
-  if (prefersCalm()) return;
+  // During the opening the map is the one unfolding, so the notebook just slides in after it
+  if (prefersCalm() || document.body.classList.contains('opening')) return;
   holdMap(COVER_DELAY + COVER_MS);
   cover.hidden = false;
   const fold = cover.animate([{ transform: turned(0) }, { transform: turned(BEHIND) }], {

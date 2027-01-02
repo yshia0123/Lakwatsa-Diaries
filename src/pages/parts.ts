@@ -1,22 +1,35 @@
+import { GRASS, ICONS } from '../art/stationery';
 import { getEntry } from '../store/diary';
 import type { Town } from '../types';
 import { escapeHtml, get } from '../utils/dom';
 
 /* Pieces shared by the notebook pages. */
 
-const CURL =
-  '<svg viewBox="0 0 46 30" aria-hidden="true"><path d="M44 24C30 26 18 24 14 16C11 8 20 3 25 8C29 13 23 19 18 15M30 24C24 30 10 29 2 23" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+const GRASS_HTML = `<img class="grass" src="${GRASS}" alt="">`;
 
-/** Fills the notebook page: a carved sign with the title, then the content */
+/** Fills the notebook page: a title growing out of the grass, then the content */
 export function writePage(title: string, content: string): void {
   get('page').innerHTML = `
-    <header class="head">${CURL}<h1 class="plate" id="plate">${escapeHtml(title)}</h1>${CURL}</header>
+    <header class="head">
+      ${GRASS_HTML}<h1 class="plate" id="plate">${escapeHtml(title)}</h1>${GRASS_HTML}
+    </header>
     ${content}`;
 }
 
-/** A picture in a frame with scooped corners */
-export const frameHtml = (url: string, description = ''): string =>
-  `<div class="frame"><div><img src="${escapeHtml(url)}" alt="${escapeHtml(description)}"></div></div>`;
+/** A heading on a little signpost, standing on the card below it */
+export const signHtml = (number: string, text: string, tag = 'h3'): string =>
+  `<${tag} class="sign">${ICONS.clipboard}<span>${number}</span> ${text}</${tag}>`;
+
+/** A taped photo with a white border, and its caption below */
+export const polaroidHtml = (url: string, description = '', caption = ''): string => `
+  <div class="polaroid">
+    <img src="${escapeHtml(url)}" alt="${escapeHtml(description)}">
+    ${caption ? `<div class="caption-line">${caption}</div>` : ''}
+  </div>`;
+
+/** A small notice board with a few words about a place */
+export const boardHtml = (text: string): string =>
+  `<div class="board-note"><b>Note</b><p>${text}</p></div>`;
 
 export const stampedCount = (towns: Town[]): number =>
   towns.filter((town) => getEntry(town.id).been).length;

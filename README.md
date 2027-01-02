@@ -53,6 +53,8 @@ Import the repo in Vercel or Netlify. The build command is `npm run build` and t
 | `src/art/landmarks.ts` | The sticker drawings                                                   |
 | `src/world/`           | The map: painting, camera, dragging and zooming, placing the landmarks |
 | `src/pages/`           | What each notebook page shows                                          |
+| `src/pages.css`        | How the pages look: signs, lined cards, taped photos, the film roll    |
+| `src/opening.ts`       | The map that unfolds when the site opens                               |
 | `src/notebook.ts`      | Opening the notebook and turning its pages                             |
 | `src/router.ts`        | What each address opens                                                |
 | `src/store/`           | Saving entries, photos and accounts                                    |

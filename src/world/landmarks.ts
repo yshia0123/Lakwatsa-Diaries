@@ -288,5 +288,4 @@ export function placeLandmarks(exact = false): void {
     }
     element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
   }
-  get('flowers').classList.toggle('away', zoom > countryZoom * 1.12);
 }

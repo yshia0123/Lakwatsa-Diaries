@@ -1,0 +1,541 @@
+/*
+ * What is written and glued on the notebook pages: signposts and lined cards like a garden journal,
+ * and a film roll with taped photos like a travel scrapbook.
+ */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 4px 34px 12px;
+}
+.grass {
+  flex: none;
+  width: 66px;
+  margin: 0 -18px -5px;
+  position: relative;
+  z-index: 1;
+}
+.grass:last-child {
+  scale: -1 1;
+}
+.head .plate {
+  display: block;
+  color: #fff;
+  background: linear-gradient(#45997a, #256a52);
+  border: 3px solid #fff;
+  border-radius: 14px;
+  /* the cut line of a sticker */
+  box-shadow:
+    0 0 0 2.5px #256a52,
+    0 5px 8px 1px #1f4a3c59;
+  padding: 12px 20px 9px;
+  font-size: 23px;
+  line-height: 1.12;
+  white-space: normal;
+  text-align: center;
+  rotate: -1.5deg;
+}
+.head .plate:focus {
+  outline: none;
+}
+/* a strip of washi tape */
+.count,
+.where {
+  width: fit-content;
+  margin: 0 auto 16px;
+  padding: 5px 20px 2px;
+  text-align: center;
+  rotate: 1deg;
+  background: repeating-linear-gradient(115deg, #ffffff73 0 7px, #0000 7px 15px) #fbe3a4;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 5px) 25%,
+    100% 50%,
+    calc(100% - 5px) 75%,
+    100% 100%,
+    0 100%,
+    5px 75%,
+    0 50%,
+    5px 25%
+  );
+}
+
+/* taped photos */
+.polaroid {
+  position: relative;
+  background: #fffefb;
+  padding: 9px 9px 10px;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px #27514a2e,
+    0 5px 10px #27514a40;
+}
+.polaroid::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -11px;
+  width: 74px;
+  height: 23px;
+  margin-left: -37px;
+  rotate: -3deg;
+  background: #a9d9c4cc;
+  border-inline: 2px dotted #ffffffcc;
+}
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+.caption-line {
+  padding-top: 8px;
+  text-align: center;
+  line-height: 1.2;
+}
+.shot {
+  position: relative;
+  margin: 18px auto 24px;
+  max-width: 400px;
+}
+.shot > .polaroid {
+  rotate: -1.4deg;
+}
+.shot .script {
+  font-size: 27px;
+}
+.second {
+  position: absolute;
+  left: -4px;
+  bottom: -14px;
+  width: 38%;
+  rotate: -8deg;
+}
+.second .polaroid {
+  padding: 6px 6px 14px;
+}
+.second .polaroid::before {
+  width: 44px;
+  height: 17px;
+  top: -9px;
+  margin-left: -22px;
+}
+.shot .stamp {
+  position: absolute;
+  right: -6px;
+  bottom: -14px;
+  width: 116px;
+  rotate: -14deg;
+}
+.album {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 16px;
+  margin-top: 26px;
+}
+.album a {
+  position: relative;
+  text-decoration: none;
+}
+.album a:nth-child(4n + 1),
+.album a:nth-child(4n) {
+  rotate: -1.6deg;
+}
+.album a:nth-child(4n + 2),
+.album a:nth-child(4n + 3) {
+  rotate: 1.4deg;
+}
+.album .polaroid {
+  height: 100%;
+}
+.album b {
+  display: block;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.15;
+}
+.album span {
+  font-size: 16px;
+  color: var(--soft);
+}
+.album em {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 40%;
+  translate: -50%;
+  white-space: nowrap;
+  rotate: -9deg;
+  background: #fffefb;
+  border: 2.5px solid #b7361c;
+  color: #b7361c;
+  border-radius: 8px;
+  padding: 5px 10px 2px;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+/* the notice board */
+.board-note {
+  position: relative;
+  margin: 34px 4px 10px;
+  padding: 20px 16px 8px;
+  background: #fbfffb;
+  border: 4px solid #b5dbc5;
+  border-radius: 12px;
+  rotate: -0.6deg;
+}
+.board-note b {
+  position: absolute;
+  left: 50%;
+  top: -19px;
+  translate: -50%;
+  padding: 6px 18px 2px;
+  background: #b5dbc5;
+  border-radius: 16px 16px 8px 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* signposts */
+.sign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 30px 0 15px 8px;
+  padding: 9px 18px 6px 10px;
+  background: #fff;
+  border: 3px solid #3f9475;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #3f947559;
+  rotate: -1deg;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.sign::before,
+.sign::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 24%;
+  width: 6px;
+  height: 15px;
+  background: #8fc4aa;
+}
+.sign::after {
+  left: 70%;
+}
+.sign .icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: -14px 0 -8px -16px;
+  rotate: -8deg;
+}
+.sign span {
+  color: #2f7d62;
+}
+.sign label {
+  margin: 0;
+  font: inherit;
+}
+
+/* a lined card with a sheet of graph paper behind it */
+.card {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: 16px 14px;
+  background: #fff;
+  border: 1.5px solid #a9cdb8;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -8px 7px 7px -8px;
+  border: 1.5px solid #a9cdb8;
+  background:
+    linear-gradient(#cfe5d6 1px, #0000 1px) 0 0/9px 9px,
+    linear-gradient(90deg, #cfe5d6 1px, #0000 1px) 0 0/9px 9px,
+    #f4fbf5;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #fff;
+}
+.visit {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+}
+.visit .btn {
+  padding-inline: 8px;
+  min-height: 50px;
+  font-size: 17px;
+}
+.visit label {
+  margin-top: 0;
+}
+.today {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2px dashed #a9cdb8;
+}
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+}
+.pick .icon {
+  width: 32px;
+  height: 32px;
+}
+.pick select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 2px 0;
+  text-align: center;
+  text-align-last: center;
+  font:
+    600 16px/1.2 Mali,
+    sans-serif;
+  color: var(--ink);
+  background: #eef8f0;
+  border: 2px solid #8fc4aa;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* the film roll */
+.film {
+  display: flex;
+  align-items: center;
+  margin: 0 -16px 0 -10px;
+}
+.can {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  width: 94px;
+}
+.strip,
+.roll {
+  --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 22'%3E%3Cg fill='%23f6fbf4'%3E%3Cpath d='M6 5l11-.6.5 12-11 .6zM30 4.500l11.500.4-.4 12.200-11.400-.5zM54 5.200l11-.9.600 12.200-11.200.5z'/%3E%3C/g%3E%3C/svg%3E");
+  background:
+    var(--hole) 0 0/72px 22px repeat-x local,
+    var(--hole) 0 100%/72px 22px repeat-x local,
+    #34363a;
+}
+.strip {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  margin-left: -5px;
+  padding: 25px 10px 25px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ph,
+.add,
+.unused {
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  width: 164px;
+  height: 123px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: #d9ded9;
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+.unused {
+  background: linear-gradient(135deg, #6b6f6e, #4c504f);
+  cursor: default;
+}
+.ph img,
+.add img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.add span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  rotate: -4deg;
+  width: max-content;
+  padding: 11px 16px 7px;
+  background: #fbe3a4;
+  box-shadow: 0 2px 4px #0005;
+  font-size: 18px;
+  font-weight: 800;
+}
+.add input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+}
+.ph:focus-visible,
+.add:focus-within {
+  outline: 4px solid #f8d35a;
+  outline-offset: -4px;
+}
+.note {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--soft);
+  margin: 10px 0 0;
+}
+
+/* forms */
+label {
+  display: block;
+  font-weight: 700;
+  font-size: 17px;
+  margin: 14px 0 5px;
+}
+input,
+textarea {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  font:
+    500 17px/1.5 Mali,
+    sans-serif;
+  color: var(--ink);
+  background: #fff;
+  border: 2.5px solid #3f9475;
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 50px;
+  margin: 0;
+}
+input[type='date'] {
+  text-align: left;
+  min-width: 0;
+}
+textarea.lines {
+  min-height: 210px;
+  resize: vertical;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  line-height: 35px;
+  background: repeating-linear-gradient(#0000 0 33px, #b9d9c6 33px 34.5px, #0000 34.5px 35px) 0
+    0/100% 35px local;
+}
+
+/* my diary */
+.memo {
+  display: block;
+  text-decoration: none;
+  margin: 0 4px 30px 8px;
+}
+.memo .sign {
+  margin-top: 0;
+}
+.memo .card > span {
+  display: block;
+}
+.memo .card > .pics {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pics img {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+}
+.memo .roll {
+  margin: -4px -6px 12px;
+  padding: 24px 8px;
+}
+.roll img {
+  flex: 1;
+  width: 0;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.when {
+  color: var(--soft);
+  font-size: 16px;
+}
+.txt {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .album a:hover b,
+  .memo:hover .sign {
+    text-decoration: underline;
+  }
+}
+@media (min-width: 900px) {
+  .head .plate {
+    font-size: 30px;
+    padding: 15px 28px 11px;
+  }
+  .grass {
+    width: 92px;
+  }
+  .visit {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .album {
+    gap: 34px 28px;
+  }
+  .sign {
+    font-size: 22px;
+  }
+  .film {
+    margin: 0 -10px 0 -6px;
+  }
+  .strip {
+    scrollbar-width: thin;
+    scrollbar-color: #8fc4aa #34363a;
+  }
+  .ph,
+  .add,
+  .unused {
+    width: 188px;
+    height: 141px;
+  }
+}
