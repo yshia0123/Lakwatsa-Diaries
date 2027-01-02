@@ -31,12 +31,22 @@ const turned = (degrees: number): string =>
 
 let restTimer = 0;
 
-/** Keeps the map still while the notebook moves, because redrawing it would make pages stutter */
-function holdMap(ms: number): void {
-  if (prefersCalm()) return;
+/**
+ * Call this when the notebook starts to move. It turns on 3D, and keeps the map still because
+ * redrawing it would make pages stutter. After `ms` the notebook lies flat again.
+ */
+function startMoving(ms: number): void {
   clearTimeout(restTimer);
+  if (prefersCalm()) return;
   world.busy = true;
-  restTimer = window.setTimeout(() => (world.busy = false), ms);
+  sheet.classList.add('moving');
+  restTimer = window.setTimeout(stopMoving, ms);
+}
+
+function stopMoving(): void {
+  clearTimeout(restTimer);
+  world.busy = false;
+  sheet.classList.remove('moving');
 }
 
 export const isNotebookOpen = (): boolean => sheet.classList.contains('open');
@@ -65,7 +75,7 @@ function foldCover(): void {
   hideCover();
   // During the opening the map is the one unfolding, so the notebook just slides in after it
   if (prefersCalm() || document.body.classList.contains('opening')) return;
-  holdMap(COVER_DELAY + COVER_MS);
+  startMoving(COVER_DELAY + COVER_MS);
   cover.hidden = false;
   const fold = cover.animate([{ transform: turned(0) }, { transform: turned(BEHIND) }], {
     duration: COVER_MS,
@@ -106,6 +116,7 @@ export function openNotebook(size: NotebookSize): void {
   const wasOpen = isNotebookOpen();
   if (wasOpen) changeSize(size);
   else {
+    startMoving(SLIDE_MS);
     tall = size === 'full';
     sheet.classList.toggle('full', tall);
   }
@@ -118,7 +129,7 @@ export function openNotebook(size: NotebookSize): void {
 
 export function closeNotebook(): void {
   hideCover();
-  if (isNotebookOpen()) holdMap(SLIDE_MS);
+  if (isNotebookOpen()) startMoving(SLIDE_MS);
   sheet.classList.remove('open');
   sheet.inert = true;
   document.body.classList.remove('reading');
@@ -160,7 +171,7 @@ export function clearTurningPages(): void {
  * from behind instead.
  */
 export async function turnPage(oldPage: HTMLElement, backward: boolean): Promise<void> {
-  holdMap(PAGE_MS + 600);
+  startMoving(PAGE_MS + 600);
   let moving = oldPage;
   if (backward) {
     // The new page is already written underneath, so a copy of it does the turning
@@ -189,7 +200,7 @@ export async function turnPage(oldPage: HTMLElement, backward: boolean): Promise
   turn.onfinish = () => {
     oldPage.remove();
     moving.remove();
-    holdMap(0);
+    stopMoving();
   };
 }
 
@@ -206,6 +217,7 @@ export function closeOnPull(close: () => void): void {
     startY = event.clientY;
     pulled = 0;
     grip.setPointerCapture(event.pointerId);
+    startMoving(60_000);
     sheet.style.transition = 'none';
     book.style.transition = 'none';
   });
@@ -222,6 +234,7 @@ export function closeOnPull(close: () => void): void {
     sheet.style.transform = '';
     book.style.transition = '';
     book.style.transform = '';
+    startMoving(SLIDE_MS);
     if (pulled > 70) close();
   };
   grip.addEventListener('pointerup', letGo);

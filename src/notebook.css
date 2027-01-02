@@ -21,7 +21,7 @@
   right: 13px;
   bottom: -24px;
   height: calc(60% + 24px);
-  perspective: 1900px;
+  --lens: 1900px;
   perspective-origin: 50% 20%;
   transform: translateY(112%);
   visibility: hidden;
@@ -40,11 +40,35 @@
 .book {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
   transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 .sheet:not(.open) .book {
   transform: rotateX(48deg);
+}
+
+/*
+ * 3D only while something moves. Browsers keep 3D layers as pictures, which makes text soft, so a
+ * notebook at rest is flat and as sharp as the rest of the page.
+ */
+.sheet.moving {
+  perspective: var(--lens);
+}
+.moving :is(.book, .corners) {
+  transform-style: preserve-3d;
+}
+.moving .edge {
+  display: block;
+}
+/* the scale cancels how much smaller things look further back, so nothing jumps when it goes flat */
+.moving .board {
+  transform-origin: 50% 20%;
+  transform: translateZ(calc(var(--depth) * -1)) scale(1.0095);
+}
+.moving .rings {
+  transform: translateZ(4px);
+}
+.moving .corners img {
+  transform: translateZ(5px);
 }
 
 /* the back board and the thickness of the paper */
@@ -60,11 +84,11 @@
   position: absolute;
   inset: -9px -10px -10px;
   border-radius: 14px 14px 24px 24px;
-  transform: translateZ(calc(var(--depth) * -1));
   box-shadow: 0 6px 34px 8px #1c3a3080;
 }
 .edge {
   position: absolute;
+  display: none;
   background: repeating-linear-gradient(90deg, #eef6ec 0 2px, #a9c7b2 2px 3px);
 }
 .edge.side {
@@ -120,7 +144,6 @@
   top: -20px;
   height: 42px;
   pointer-events: none;
-  transform: translateZ(10px);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 42'%3E%3Cdefs%3E%3ClinearGradient id='m'%3E%3Cstop stop-color='%23737c84'/%3E%3Cstop offset='.35' stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23c3cbd1'/%3E%3Cstop offset='1' stop-color='%23636b73'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23m)' stroke='%234b2e2a' stroke-width='1.6'%3E%3Cpath d='M10.500 36V11a4 4 0 0 1 6 0V36a3 3 0 0 1-6 0zM19.500 36V11a4 4 0 0 1 6 0V36a3 3 0 0 1-6 0z'/%3E%3C/g%3E%3C/svg%3E")
     0 0/36px 42px round no-repeat;
 }
@@ -232,7 +255,7 @@
     bottom: 38px;
     height: auto;
     width: calc(min(50%, 700px) - 20px);
-    perspective: 2200px;
+    --lens: 2200px;
     perspective-origin: 30% 45%;
     transform: translateX(calc(100% + 90px));
   }
@@ -241,6 +264,10 @@
   }
   .sheet:not(.open) .book {
     transform: rotateY(-50deg);
+  }
+  .moving .board {
+    transform-origin: 30% 45%;
+    transform: translateZ(calc(var(--depth) * -1)) scale(1.0118);
   }
   .board,
   .cover .face {
@@ -308,12 +335,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform-style: preserve-3d;
 }
-/* each flower has its own depth: as one flat layer, Chrome sometimes leaves them out */
 .corners img {
   position: absolute;
-  transform: translateZ(12px);
   width: 112px;
 }
 .corners .white {
