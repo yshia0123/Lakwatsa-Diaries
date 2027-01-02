@@ -17,6 +17,9 @@ type EntryRow = {
   been: boolean;
   visited_on: string | null;
   note: string;
+  weather: string;
+  temperature: string;
+  mood: string;
   updated_at: string;
 };
 type PhotoRow = {
@@ -66,7 +69,9 @@ function check(result: { error: unknown }): void {
 
 export async function loadDiary(client: Client, userId: string) {
   const [entries, photos, profile] = await Promise.all([
-    client.from('entries').select('place_id, been, visited_on, note, updated_at'),
+    client
+      .from('entries')
+      .select('place_id, been, visited_on, note, weather, temperature, mood, updated_at'),
     client.from('photos').select('id, place_id, path').order('created_at'),
     client.from('profiles').select('display_name').eq('id', userId).maybeSingle(),
   ]);
@@ -76,6 +81,9 @@ export async function loadDiary(client: Client, userId: string) {
       been: row.been,
       date: row.visited_on ?? '',
       note: row.note,
+      weather: row.weather,
+      temperature: row.temperature,
+      mood: row.mood,
       at: Date.parse(row.updated_at),
     };
   }
@@ -100,6 +108,9 @@ export async function sendEntry(client: Client, userId: string, townId: string, 
       been: entry.been,
       visited_on: entry.date || null,
       note: entry.note.slice(0, 5000),
+      weather: entry.weather ?? '',
+      temperature: entry.temperature ?? '',
+      mood: entry.mood ?? '',
       updated_at: new Date().toISOString(),
     }),
   );

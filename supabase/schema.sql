@@ -13,6 +13,9 @@ create table public.entries (
   been boolean not null default false,
   visited_on date,
   note text not null default '' check (char_length(note) <= 5000),
+  weather text not null default '' check (char_length(weather) <= 20),
+  temperature text not null default '' check (char_length(temperature) <= 20),
+  mood text not null default '' check (char_length(mood) <= 20),
   updated_at timestamptz not null default now(),
   primary key (user_id, place_id)
 );

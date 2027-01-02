@@ -55,6 +55,9 @@ export interface Entry {
   /** YYYY-MM-DD, or empty */
   date: string;
   note: string;
+  weather: string;
+  temperature: string;
+  mood: string;
   /** When it was last changed, in milliseconds */
   at?: number;
 }

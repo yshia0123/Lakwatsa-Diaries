@@ -51,11 +51,24 @@ export const listeners = {
 const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const saveQueue = new Map<string, Promise<void>>();
 
-const blankEntry = (): Entry => ({ been: false, date: '', note: '' });
+const blankEntry = (): Entry => ({
+  been: false,
+  date: '',
+  note: '',
+  weather: '',
+  temperature: '',
+  mood: '',
+});
 const hasContent = (entry: Entry | undefined): boolean =>
-  Boolean(entry && (entry.been || entry.date || entry.note));
+  Boolean(
+    entry &&
+    (entry.been || entry.date || entry.note || entry.weather || entry.temperature || entry.mood),
+  );
 
-export const getEntry = (townId: string): Entry => entries[townId] ?? blankEntry();
+export const getEntry = (townId: string): Entry => ({
+  ...blankEntry(),
+  ...entries[townId],
+});
 export const photosOf = (townId: string): Photo[] =>
   photos.filter((photo) => photo.place === townId);
 export const isInDiary = (townId: string): boolean =>
